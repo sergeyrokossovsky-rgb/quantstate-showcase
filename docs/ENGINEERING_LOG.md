@@ -96,3 +96,78 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 - At the switch, the history shows no case where an active overnight signal falls below the day threshold.
 
 **Rule.** When two models hand over, check the hand-over on history: the score must not create events that only exist because of the label definition.
+
+## 10. Paying for live data — the oracle test first
+**Question.** Would a live options feed (intraday volume by strike) produce better price levels than yesterday's open interest? The subscription plus exchange licensing would be a recurring cost.
+
+**Test.** Live data cannot know more than the full-day result. So the levels were built from the **same-day** volume — known only after the close, a deliberate look-ahead — and treated as the best a live feed could ever do. Touch-and-reaction outcomes were compared with yesterday's open interest and with random round-number prices, with a protocol fixed before the run.
+
+**Result.** Even the look-ahead levels were no better than random prices. The subscription was not bought.
+
+**Rule.** Before paying for faster or richer data, test a perfect-foresight version of it. If the oracle does not help, the real feed cannot.
+
+## 11. Counting signals instead of trades
+**Symptom.** A market-state filter looked worth about +3 ticks per signal for a breakout logic.
+
+**Cause.** The logic emits dozens of repeated signals during one strong move. A single good move was counted 20–30 times.
+
+**Fix.** Re-run with the engine's real constraint — one position at a time. The effect went to slightly negative.
+
+**Rule.** Evaluate at the level the engine actually trades: positions, not signals.
+
+## 12. A label that was an echo
+**Symptom.** Trades where the opposing liquidity was "pulled" looked much better than trades where it was consumed — a tempting entry signal.
+
+**Cause.** The label was measured over the 60 seconds **after** the signal. An order-by-order replay showed the liquidity rarely disappears before price leaves the level; mostly it is partly cancelled after the move has already happened. The label described the outcome, not a cause.
+
+**Rule.** For any "event → outcome" pattern, check the order of events at the finest resolution available before treating it as a signal.
+
+## 13. Knowing what a signal is — from the code that emits it
+**Symptom.** Several studies treated a journal of entry signals as one strategy family.
+
+**Cause.** The journal mixed two families; 99.8 % of rows belonged to the other one (a breakout entry rather than a fade). Conclusions were right as statistics and wrong in meaning.
+
+**Fix.**
+- Signal semantics are now verified against the emitting source code and replayed market data before analysis.
+- Earlier conclusions were re-labelled in the knowledge register; one candidate was closed.
+
+**Rule.** Before analysing a dataset of signals, confirm from the code what each row is.
+
+## 14. A shadow model without the ML library
+**Problem.** Frozen tree models had to run on a small API server that does not ship the training library.
+
+**Solution.**
+- A short pure-Python evaluator for the saved model text; exact parity with the library on 10 000 random rows.
+- The feature pipeline was ported and checked bit-for-bit against research features on 500 random historical points.
+- Model files are pinned by SHA-256 and refused at start on mismatch; predictions are written before outcomes are known (forward test).
+
+**Rule.** A model in production is a file with a hash and a parity test, not a notebook.
+
+## 15. A 94 % win rate is a risk signature
+**Case.** A public track record with 94 % winning trades on index futures.
+
+**Analysis.** Average loss about five times the average win, adverse excursion many times the final profit, fractional average entry prices (position built while price moved against it), losers held for days. Re-testing the first entry alone with a fixed stop and target showed no edge.
+
+**Rule.** Separate the entry from the position sizing. A high win rate produced by averaging down is not an edge.
+
+## 16. An indicator that compiled and stayed empty
+**Symptom.** New chart indicators compiled without a single error but drew nothing on the owner's platform.
+
+**Cause.** The developer-only code was wrapped in a conditional-compilation symbol. The symbol was defined in the IDE project file, but the trading platform compiles the sources with its own compiler, which never reads that file. The whole body of the indicators was silently compiled out.
+
+**Fix.**
+- Developer-only blocks now use the inverse switch: they are excluded only when the release build explicitly defines its symbol, which the build script always does.
+- Each indicator shows a status line (waiting for data / data age / error) instead of an empty panel.
+
+**Rule.** A build switch must be verified in the environment that actually compiles the code, not in the one where it was written.
+
+## 17. An index that depended on the client's chart
+**Symptom.** The same market-state index inside the engine showed different values on different PCs at the same minute.
+
+**Cause.** It was computed from the chart's own series. Its history depended on what the user had loaded: time frame, session template, number of days.
+
+**Fix.**
+- The engine adds its own 1-minute series with a fixed extended-hours session template and a fixed history length, independent of the chart.
+- The series, its session template and the loaded history are written to the start-up log, so a support case starts from facts.
+
+**Rule.** The same lesson as entry 3: anything a decision depends on must not depend on how the client set up the chart.

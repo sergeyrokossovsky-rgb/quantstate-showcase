@@ -25,10 +25,13 @@ One code base, two products per release:
    - The CDN cache is purged.
 7. **Verify live.** Expected start-up lines in the platform log (version, chart time frame, model source, data-lag baseline) and expected rows in the server tables within minutes.
 
+## Build switches
+Developer-only code (research taps, owner-only indicators) is excluded from the Commercial build by a symbol that only the release build script defines. The inverse convention matters: the trading platform compiles sources with its own compiler and ignores IDE project settings, so a symbol that must be *defined* to enable code silently removes that code on the owner's PC. See [ENGINEERING_LOG.md, entry 16](ENGINEERING_LOG.md#16-an-indicator-that-compiled-and-stayed-empty).
+
 ## Over-the-air updates
 - **Staging.** The installed bootstrapper stages the whole new installer and runs it silently after the platform exits.
 - **No mixed versions.** A downgrade guard and a version stamp prevent mixed versions.
 - **Configuration is not a release.** Configuration changes (session profiles, logic switches) are pushed without any release.
 
 ## Cadence
-40 releases in the current 71.0.x line. Small non-trading fixes are batched and shipped together with a larger change, so that clients do not update for cosmetic reasons.
+42 releases in the current 71.0.x line. Small non-trading fixes are batched and shipped together with a larger change, so that clients do not update for cosmetic reasons.
