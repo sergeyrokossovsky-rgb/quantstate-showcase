@@ -6,9 +6,9 @@ by SHA-256 so that what runs in production is byte-for-byte what was validated i
 
 Decision rule per split (same as LightGBM ``Tree::NumericalDecision``):
 
-* ``decision_type`` bit 0 — categorical split (not supported here: loading such a model raises);
-* bit 1 — ``default_left``: where a *missing* value goes;
-* bits 2–3 — missing type: 0 = none, 1 = zero, 2 = NaN;
+* ``decision_type`` bit 0 - categorical split (not supported here: loading such a model raises);
+* bit 1 - ``default_left``: where a *missing* value goes;
+* bits 2-3 - missing type: 0 = none, 1 = zero, 2 = NaN;
 * a NaN feature on a split whose missing type is not NaN is treated as 0.0;
 * a missing value (|x| <= 1e-35 for type "zero", NaN for type "NaN") follows the default direction;
 * otherwise ``x <= threshold`` goes left.

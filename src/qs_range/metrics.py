@@ -26,7 +26,7 @@ def interval_coverage(y, lo, hi) -> float:
 
 
 def diebold_mariano(loss_a, loss_b, lag: int = 5) -> Tuple[float, float]:
-    """DM statistic with a Newey–West variance. Returns (t, one-sided p for 'A has lower loss than B')."""
+    """DM statistic with a Newey-West variance. Returns (t, one-sided p for 'A has lower loss than B')."""
     d = np.asarray(loss_a, float) - np.asarray(loss_b, float)
     n, mu = len(d), float(np.mean(d))
     s = float(np.var(d))

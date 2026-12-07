@@ -1,4 +1,4 @@
-// FeedLagMonitor — NinjaTrader 8 indicator (portfolio sample, no trading logic).
+// FeedLagMonitor - NinjaTrader 8 indicator (portfolio sample, no trading logic).
 // Author: Sergei Rokossovskii (QuantState LLC).
 //
 // Problem it detects: on heavy sessions NinjaTrader may process market-data events minutes after the exchange
@@ -13,7 +13,7 @@
 //   2. div  = how far the trade being processed lies outside the CURRENT bid/ask snapshot, held ≥ DivHoldSec.
 // The state recovers only after ResumeSec of clean data (hysteresis). Market Replay is detected and ignored.
 //
-// v2 (field lessons): only trades are measured — some non-trade events carry a local-clock stamp, and one such
+// v2 (field lessons): only trades are measured - some non-trade events carry a local-clock stamp, and one such
 // stamp used to pull the minimum-based baseline 18 s below zero, turning every normal event into a "3 s lag".
 // Also logs the longest pause between events (a stalled instrument thread shows up as a long gap) and, optionally,
 // a CSV row every 10 s so several instruments can be compared: if all of them fall behind at the same moment the

@@ -1,4 +1,4 @@
-# QuantState — market-microstructure research lab and algorithmic-trading platform
+# QuantState - market-microstructure research lab and algorithmic-trading platform
 
 **Author:** Sergei Rokossovskii, founder and owner of **QuantState LLC** (Wyoming, USA) · [quantstate.pro](https://quantstate.pro)
 
@@ -20,26 +20,26 @@ This repository is a **public sample**. The production code, trading logic, para
 
 | | |
 |---|---|
-| **Trading engine** | 117 C# source files, ≈ 50 000 lines — one NinjaTrader 8 strategy assembled from about 100 modules |
+| **Trading engine** | 117 C# source files, ≈ 50 000 lines - one NinjaTrader 8 strategy assembled from about 100 modules |
 | **Platform code in total** | ≈ 80 000 lines of C# (engine, order-book library, indicators, installer / boot loader, market recorder) · ≈ 50 000 lines of Python on the server · ≈ 30 000 lines of Python research code · ≈ 28 000 lines of HTML / JS (admin panel, client portal, 63-page bilingual website) |
 | **Cloud API** | 337 HTTP endpoints, 105 database tables, 17 market-intelligence modules (two of them frozen ML models in a live forward test), 14 Telegram-bot modules |
 | **Remote configuration** | 637 typed, validated parameters per instrument, delivered over the air into running robots; separate day-session / overnight profiles |
 | **Automated tests** | 814 server-side tests in 137 files, plus the tests of this sample |
-| **Recorded data** | ≈ 3.8 bn market events (order book + tape) · 79 GB of live engine journals (72 GB of them order-book "wall" events) · 34 GB raw research event store · 22 GB CME options open-interest history · 1-minute history 2019–2026 for ES, NQ, RTY, YM |
-| **Specs and audits** | ≈ 360 written specifications, audit reports and research protocols — every change starts as a document |
+| **Recorded data** | ≈ 3.8 bn market events (order book + tape) · 79 GB of live engine journals (72 GB of them order-book "wall" events) · 34 GB raw research event store · 22 GB CME options open-interest history · 1-minute history 2019-2026 for ES, NQ, RTY, YM |
+| **Specs and audits** | ≈ 360 written specifications, audit reports and research protocols - every change starts as a document |
 | **Release cadence** | 42 releases in the current 71.0.x line alone, each in a Developer and a Commercial build, delivered through signed one-click installers and over-the-air updates |
 
 ---
 
-## Latest release — 71.0.42 (24 November 2026)
+## Latest release - 71.0.42 (24 November 2026)
 
 What changed in the engine, the cloud and the owner's tools in this release (described at the level of design; logic and thresholds stay private):
 - **Market intelligence on the chart (owner's build).** Three NinjaTrader 8 indicators show the cloud's market-state layer next to price: zones of the expected day range, how much of it is already covered, and a readiness-for-a-large-move index with a second, independent ML estimate. They need no extra libraries, poll the server on a schedule aligned to bar closes, and show the age of every value.
-- **Frozen models served in shadow.** Two gradient-boosted tree models (day type; start of a large move) run on the API server with a pure-Python evaluator, pinned by SHA-256, with bit-for-bit feature parity against research. Every forecast is stored before its outcome is known — a live forward test, not a back-test. The public version of the evaluator is in [`src/qs_modelserve`](src/qs_modelserve).
+- **Frozen models served in shadow.** Two gradient-boosted tree models (day type; start of a large move) run on the API server with a pure-Python evaluator, pinned by SHA-256, with bit-for-bit feature parity against research. Every forecast is stored before its outcome is known - a live forward test, not a back-test. The public version of the evaluator is in [`src/qs_modelserve`](src/qs_modelserve).
 - **Quiet-market protective gate.** An optional gate can refuse new entries while the market is "hot". A refused trade is not lost from view: it is managed virtually and journalled as a shadow trade, so the cost and benefit of the gate are measured on live data. It is switched per session profile from the admin panel and starts on a demo account.
 - **Readiness index on its own history.** The engine now builds the index from its own extended-hours minute series, so the value no longer depends on the client's chart settings ([log, entry 17](docs/ENGINEERING_LOG.md#17-an-index-that-depended-on-the-clients-chart)).
 - **Execution and journals.** Exit management matches its orders by side and tag; the grace period for attaching a protective stop follows the measured broker acceptance time; market-state indices are now stamped on the order-book event journal and on every gate decision.
-- **Research behind it** — eight new write-ups in the [engineering log](docs/ENGINEERING_LOG.md#10-paying-for-live-data--the-oracle-test-first) (entries 10–17) and three new rows in the research record below.
+- **Research behind it** - eight new write-ups in the [engineering log](docs/ENGINEERING_LOG.md#10-paying-for-live-data--the-oracle-test-first) (entries 10-17) and three new rows in the research record below.
 
 ---
 
@@ -129,13 +129,13 @@ flowchart LR
 - **Assembly hashes** are registered on the server before a release can go live.
 - **One-click installers** with SHA-256 manifests, staged over-the-air updates and integrity checks of the deployed sources.
 
-### 6. QS Pulse — a forecast graded in public → [docs/PULSE.md](docs/PULSE.md)
-Every trading day at 9:35 ET an 80% band for the S&P 500 session range is fixed and graded after the close, misses included. Out-of-sample 2025–26: 81.3 % of 439 sessions inside the band, 28 % lower volatility-forecast error than the VIX-implied forecast. Cards go to X and Facebook after approval.
+### 6. QS Pulse - a forecast graded in public → [docs/PULSE.md](docs/PULSE.md)
+Every trading day at 9:35 ET an 80% band for the S&P 500 session range is fixed and graded after the close, misses included. Out-of-sample 2025-26: 81.3 % of 439 sessions inside the band, 28 % lower volatility-forecast error than the VIX-implied forecast. Cards go to X and Facebook after approval.
 
 ### 7. Engineering log → [docs/ENGINEERING_LOG.md](docs/ENGINEERING_LOG.md)
-Real production incidents and research traps, how they were found and what rule each one added — for example:
+Real production incidents and research traps, how they were found and what rule each one added - for example:
 - a 12-hour timestamp shift;
-- a look-ahead bias that made a filter look 11–14 ticks better than it was;
+- a look-ahead bias that made a filter look 11-14 ticks better than it was;
 - limit orders silently expiring on 1-minute charts;
 - a database migration that failed without a sound;
 - a perfect-foresight test that saved a data subscription;
@@ -158,12 +158,12 @@ Real production incidents and research traps, how they were found and what rule 
 
 | Question | Answer on held-out data |
 |---|---|
-| Can the **scale** of the next hour (volatility, range) be predicted? | **Yes.** Forecast error (QLIKE) is 0.55 / 0.57 / 0.69 of the implied-volatility baseline for ES / NQ / RTY on 2025–26 data that was never used for fitting. |
-| Can the **start of a large move** (timing, no direction) be anticipated? | **Yes, as a probability.** ROC AUC 0.71–0.84 across the Asian, European and US sessions on held-out years. |
+| Can the **scale** of the next hour (volatility, range) be predicted? | **Yes.** Forecast error (QLIKE) is 0.55 / 0.57 / 0.69 of the implied-volatility baseline for ES / NQ / RTY on 2025-26 data that was never used for fitting. |
+| Can the **start of a large move** (timing, no direction) be anticipated? | **Yes, as a probability.** ROC AUC 0.71-0.84 across the Asian, European and US sessions on held-out years. |
 | Does that timing index make a fade-type entry profitable as a filter? | **Not proven.** On the historical proxy it did not pass. It runs in shadow mode inside the engine until live evidence decides. |
 | Does "the day has covered its expected range" mean "it will reverse"? | **No.** Remaining expansion is predictable; a reversal is not. Exhaustion ≠ reversal. |
 | Would a live options feed give better price levels than yesterday's open interest? | **No.** Even levels built from same-day volume (deliberate look-ahead) were no better than random prices. Not bought. |
-| Is a quiet market better for fade entries? | **Better, not enough.** Fades in a quiet market lose far less than in an active one, but still do not cover costs on 2022–26. Used only as a protective gate in a demo test. |
+| Is a quiet market better for fade entries? | **Better, not enough.** Fades in a quiet market lose far less than in an active one, but still do not cover costs on 2022-26. Used only as a protective gate in a demo test. |
 | Do frozen models behave the same in production as in research? | **Yes, exactly.** Server-side evaluation reproduces research predictions with zero difference; models are pinned by SHA-256 and forward-tested in shadow. |
 
 Details and the protocol are in [docs/RESEARCH.md](docs/RESEARCH.md).
@@ -174,11 +174,11 @@ Details and the protocol are in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 | Module | What it shows | Tests |
 |---|---|---|
-| [`src/qs_range`](src/qs_range) | **Daily range and volatility forecasting:**<br/>• HAR-X and quantile regression with non-crossing quantiles;<br/>• implied-volatility baseline;<br/>• QLIKE, pinball loss, coverage, Diebold–Mariano, Brier skill, ECE;<br/>• exceedance probabilities consistent with the quantiles.<br/>`intraday.py` — next-hour volatility and range from minute bars. | `test_qs_range.py`, `test_qs_intraday.py` |
+| [`src/qs_range`](src/qs_range) | **Daily range and volatility forecasting:**<br/>• HAR-X and quantile regression with non-crossing quantiles;<br/>• implied-volatility baseline;<br/>• QLIKE, pinball loss, coverage, Diebold-Mariano, Brier skill, ECE;<br/>• exceedance probabilities consistent with the quantiles.<br/>`intraday.py` - next-hour volatility and range from minute bars. | `test_qs_range.py`, `test_qs_intraday.py` |
 | [`src/qs_pulse`](src/qs_pulse) | **Public forecast record:**<br/>• rule-based NYSE calendar (holidays, observed days, early closes);<br/>• grading of a published band (inside / above / below) and coverage;<br/>• trade-record metrics in ticks per contract after costs, Sharpe only from 20 days. | `test_qs_pulse.py` |
 | [`src/qs_feedlag`](src/qs_feedlag) + [`ninjascript/FeedLagMonitor.cs`](ninjascript/FeedLagMonitor.cs) | **Is the market data late, and why?**<br/>• NinjaTrader 8 indicator: trade-time vs clock baseline, price vs bid/ask, hysteresis;<br/>• episode classifier: shared (network / PC) vs local (one instrument). | `test_qs_feedlag.py` |
 | [`src/qs_gate`](src/qs_gate) | **"State opens a window, the trigger acts inside it":**<br/>• threshold-armed permission window with re-arming and fill-based allowance;<br/>• DST-safe exit deadline stamped on the position at entry. | `test_qs_gate.py` |
-| [`src/qs_modelserve`](src/qs_modelserve) | **A frozen model in production, without the ML library:**<br/>• pure-Python evaluator of gradient-boosted trees saved in LightGBM text format, including missing-value rules;<br/>• SHA-256 pinning — a different file is refused;<br/>• forward-test record: a forecast is written before its outcome and cannot be rewritten or graded with earlier data. | `test_qs_modelserve.py` (parity with the library runs when `lightgbm` is installed) |
+| [`src/qs_modelserve`](src/qs_modelserve) | **A frozen model in production, without the ML library:**<br/>• pure-Python evaluator of gradient-boosted trees saved in LightGBM text format, including missing-value rules;<br/>• SHA-256 pinning - a different file is refused;<br/>• forward-test record: a forecast is written before its outcome and cannot be rewritten or graded with earlier data. | `test_qs_modelserve.py` (parity with the library runs when `lightgbm` is installed) |
 | [`src/qs_cards`](src/qs_cards) | Market-state card: Jinja2 → PNG via headless Chromium, with a plain-text fallback. | `test_qs_cards.py` |
 
 ```bash

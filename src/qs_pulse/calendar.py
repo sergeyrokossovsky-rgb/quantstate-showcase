@@ -1,4 +1,4 @@
-"""qs_pulse.calendar — NYSE trading calendar from rules (holidays, observed days, early closes).
+"""qs_pulse.calendar - NYSE trading calendar from rules (holidays, observed days, early closes).
 
 Used by the public QS Pulse forecast to decide when a session is forecast at all: full sessions only,
 early-close days are skipped because the model is trained on full sessions. Special closures (e.g. national
@@ -70,7 +70,7 @@ def nyse_early_closes(y: int) -> frozenset:
     out = set()
     j3 = date(y, 7, 3)
     if j3.weekday() < 5 and j3 not in nyse_holidays(y) and date(y, 7, 4).weekday() not in (5, 6, 0):
-        out.add(j3)                               # July 3 when July 4 falls Tue–Fri
+        out.add(j3)                               # July 3 when July 4 falls Tue-Fri
     out.add(_nth_weekday(y, 11, 3, 4) + timedelta(days=1))      # day after Thanksgiving
     c24 = date(y, 12, 24)
     if c24.weekday() < 5 and c24 not in nyse_holidays(y):

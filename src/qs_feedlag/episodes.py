@@ -101,7 +101,7 @@ def summary(eps: List[Episode]) -> str:
         return "no lag episodes"
     lines = []
     for e in sorted(eps, key=lambda x: x.start):
-        g = "—" if np.isnan(e.growth_s_per_min) else f"{e.growth_s_per_min:+.0f} s/min"
+        g = "-" if np.isnan(e.growth_s_per_min) else f"{e.growth_s_per_min:+.0f} s/min"
         oth = ", ".join(f"{k} {100 * v:.0f}%" for k, v in sorted(e.others.items())) or "no other data"
         lines.append(f"{e.start:%Y-%m-%d %H:%M:%S}Z {e.symbol:<4} {e.minutes:5.1f} min peak {e.peak_s:6.1f} s growth {g:>10} "
                      f"→ {e.verdict.upper():<7} (others elevated: {oth})")

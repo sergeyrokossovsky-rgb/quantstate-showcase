@@ -8,7 +8,7 @@ One code base, two products per release:
 | **Commercial** | clients | slim diagnostics, journals stay on the client PC, models are delivered by the server at start instead of being compiled in, obfuscated assemblies |
 
 ## Release steps
-1. **Spec first.** Every release starts as a written spec. It lists what changes in trading behaviour (often: nothing — new parts start in shadow mode), every file touched and the checks to run after deployment.
+1. **Spec first.** Every release starts as a written spec. It lists what changes in trading behaviour (often: nothing - new parts start in shadow mode), every file touched and the checks to run after deployment.
 2. **Source integrity.** The engine sources in the repository and in the NinjaTrader installation are compared byte by byte. Syntax is checked by a parser before the platform compiler runs.
 3. **Server tests.** Parameter schema, OTA encoding, validator and robot-side source checks (for example, "no entry order may use bar-close expiry").
 4. **Build.** One click per variant:

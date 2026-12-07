@@ -1,4 +1,4 @@
-# Engineering log — incidents and research traps
+# Engineering log - incidents and research traps
 
 Short write-ups of real problems: how each was found and the rule it added. Specific trading parameters are omitted.
 
@@ -9,19 +9,19 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 
 **Fix.**
 - Each row is corrected by rounding its offset to the nearest 12 hours.
-- Then every recorded bar is cross-checked against vendor bars: 99.6–100 % exact close match.
+- Then every recorded bar is cross-checked against vendor bars: 99.6-100 % exact close match.
 
 **Rule.** Before any analysis, check what each timestamp column means against an independent source.
 
-## 2. The look-ahead that was worth 11–14 ticks
-**Symptom.** An oscillator-based filter improved a live logic by 11–14 ticks per trade in research.
+## 2. The look-ahead that was worth 11-14 ticks
+**Symptom.** An oscillator-based filter improved a live logic by 11-14 ticks per trade in research.
 
 **Cause.** The higher-timeframe bars were labelled and closed on the right. At the minute of entry, the "last closed bar" already contained that minute.
 
 **Fix.**
 - Left-closed, left-labelled resampling.
 - The value is used only after the bar has closed.
-- The feature is recomputed on data truncated at *t* — the effect disappeared.
+- The feature is recomputed on data truncated at *t* - the effect disappeared.
 
 **Rule.** Every resample and rolling feature is checked by truncation.
 
@@ -89,7 +89,7 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 ## 9. A model boundary that faked a new signal
 **Symptom.** A session-aware index (separate overnight and day models) dropped to zero for 30 minutes before the day-session open and then jumped back. A filter downstream read the dip as "the index went quiet", re-armed and raised a "new" signal, although the market move simply continued.
 
-**Cause.** The overnight label required a move to finish before the day session opens. In the last half-hour of the night such a move is impossible by construction, so the model correctly predicted zero — for a question nobody was asking at that time.
+**Cause.** The overnight label required a move to finish before the day session opens. In the last half-hour of the night such a move is impossible by construction, so the model correctly predicted zero - for a question nobody was asking at that time.
 
 **Fix.**
 - The day model takes over earlier: the switch time is a setting, and the default was chosen after a visual review.
@@ -97,10 +97,10 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 
 **Rule.** When two models hand over, check the hand-over on history: the score must not create events that only exist because of the label definition.
 
-## 10. Paying for live data — the oracle test first
+## 10. Paying for live data - the oracle test first
 **Question.** Would a live options feed (intraday volume by strike) produce better price levels than yesterday's open interest? The subscription plus exchange licensing would be a recurring cost.
 
-**Test.** Live data cannot know more than the full-day result. So the levels were built from the **same-day** volume — known only after the close, a deliberate look-ahead — and treated as the best a live feed could ever do. Touch-and-reaction outcomes were compared with yesterday's open interest and with random round-number prices, with a protocol fixed before the run.
+**Test.** Live data cannot know more than the full-day result. So the levels were built from the **same-day** volume - known only after the close, a deliberate look-ahead - and treated as the best a live feed could ever do. Touch-and-reaction outcomes were compared with yesterday's open interest and with random round-number prices, with a protocol fixed before the run.
 
 **Result.** Even the look-ahead levels were no better than random prices. The subscription was not bought.
 
@@ -109,20 +109,20 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 ## 11. Counting signals instead of trades
 **Symptom.** A market-state filter looked worth about +3 ticks per signal for a breakout logic.
 
-**Cause.** The logic emits dozens of repeated signals during one strong move. A single good move was counted 20–30 times.
+**Cause.** The logic emits dozens of repeated signals during one strong move. A single good move was counted 20-30 times.
 
-**Fix.** Re-run with the engine's real constraint — one position at a time. The effect went to slightly negative.
+**Fix.** Re-run with the engine's real constraint - one position at a time. The effect went to slightly negative.
 
 **Rule.** Evaluate at the level the engine actually trades: positions, not signals.
 
 ## 12. A label that was an echo
-**Symptom.** Trades where the opposing liquidity was "pulled" looked much better than trades where it was consumed — a tempting entry signal.
+**Symptom.** Trades where the opposing liquidity was "pulled" looked much better than trades where it was consumed - a tempting entry signal.
 
 **Cause.** The label was measured over the 60 seconds **after** the signal. An order-by-order replay showed the liquidity rarely disappears before price leaves the level; mostly it is partly cancelled after the move has already happened. The label described the outcome, not a cause.
 
 **Rule.** For any "event → outcome" pattern, check the order of events at the finest resolution available before treating it as a signal.
 
-## 13. Knowing what a signal is — from the code that emits it
+## 13. Knowing what a signal is - from the code that emits it
 **Symptom.** Several studies treated a journal of entry signals as one strategy family.
 
 **Cause.** The journal mixed two families; 99.8 % of rows belonged to the other one (a breakout entry rather than a fade). Conclusions were right as statistics and wrong in meaning.

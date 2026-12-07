@@ -1,8 +1,8 @@
-"""qs_pulse.record — grading a published interval forecast and summarising a trade record in ticks.
+"""qs_pulse.record - grading a published interval forecast and summarising a trade record in ticks.
 
 * grade(): a forecast band fixed before the session is compared with the realised range after the close;
   nothing is edited afterwards, misses stay in the ledger.
-* metrics(): weekly / since-start statistics of a trade record in ticks per contract after round-turn costs —
+* metrics(): weekly / since-start statistics of a trade record in ticks per contract after round-turn costs -
   the unit lets anyone rescale to their own size. Author: Sergei Rokossovskii (QuantState LLC)."""
 import math
 from typing import Dict, List, Optional
@@ -44,7 +44,7 @@ def metrics(t: List[float]) -> Dict[str, Optional[float]]:
 
 
 def sharpe_daily(daily: List[float], min_days: int = 20) -> Optional[float]:
-    """Annualised Sharpe of daily P&L in ticks — reported only with at least `min_days` trading days."""
+    """Annualised Sharpe of daily P&L in ticks - reported only with at least `min_days` trading days."""
     if len(daily) < min_days:
         return None
     mu = sum(daily) / len(daily)

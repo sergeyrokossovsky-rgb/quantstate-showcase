@@ -15,7 +15,7 @@ def _series(sym, start, n, lag_fn):
 
 
 def _frame():
-    # 60 min of 10-s windows. ES: local backlog 20–30 min (grows 40 s/min). All three: shared spike 45–48 min.
+    # 60 min of 10-s windows. ES: local backlog 20-30 min (grows 40 s/min). All three: shared spike 45-48 min.
     def es(i):
         m = i / 6
         if 20 <= m < 30:

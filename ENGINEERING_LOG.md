@@ -1,4 +1,4 @@
-# Engineering log — incidents and research traps
+# Engineering log - incidents and research traps
 
 Short write-ups of real problems: how each was found and the rule it added. Specific trading parameters are omitted.
 
@@ -9,19 +9,19 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 
 **Fix.**
 - Each row is corrected by rounding its offset to the nearest 12 hours.
-- Then every recorded bar is cross-checked against vendor bars: 99.6–100 % exact close match.
+- Then every recorded bar is cross-checked against vendor bars: 99.6-100 % exact close match.
 
 **Rule.** Before any analysis, check what each timestamp column means against an independent source.
 
-## 2. The look-ahead that was worth 11–14 ticks
-**Symptom.** An oscillator-based filter improved a live logic by 11–14 ticks per trade in research.
+## 2. The look-ahead that was worth 11-14 ticks
+**Symptom.** An oscillator-based filter improved a live logic by 11-14 ticks per trade in research.
 
 **Cause.** The higher-timeframe bars were labelled and closed on the right. At the minute of entry, the "last closed bar" already contained that minute.
 
 **Fix.**
 - Left-closed, left-labelled resampling.
 - The value is used only after the bar has closed.
-- The feature is recomputed on data truncated at *t* — the effect disappeared.
+- The feature is recomputed on data truncated at *t* - the effect disappeared.
 
 **Rule.** Every resample and rolling feature is checked by truncation.
 
@@ -89,7 +89,7 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 ## 9. A model boundary that faked a new signal
 **Symptom.** A session-aware index (separate overnight and day models) dropped to zero for 30 minutes before the day-session open and then jumped back. A filter downstream read the dip as "the index went quiet", re-armed and raised a "new" signal, although the market move simply continued.
 
-**Cause.** The overnight label required a move to finish before the day session opens. In the last half-hour of the night such a move is impossible by construction, so the model correctly predicted zero — for a question nobody was asking at that time.
+**Cause.** The overnight label required a move to finish before the day session opens. In the last half-hour of the night such a move is impossible by construction, so the model correctly predicted zero - for a question nobody was asking at that time.
 
 **Fix.**
 - The day model takes over earlier: the switch time is a setting, and the default was chosen after a visual review.

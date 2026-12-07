@@ -5,7 +5,7 @@ Textbook intraday HAR: ln RV(t, t+60) = a + b5·ln RV(last 5 min) + b30·ln RV(l
 same features (log of ln(H/L)) with empirical residual quantiles, because the range needed for stops/targets is not
 a fixed multiple of the realised variance at a one-minute sampling grid.
 
-A "live index" is the percentile of the forecast among historical forecasts issued at the same time of day — a level
+A "live index" is the percentile of the forecast among historical forecasts issued at the same time of day - a level
 measure. (A ratio "realised so far / expected so far" removes the level and ranks the next hour worse than plain VIX;
 we keep it only as a caption.)
 
@@ -69,6 +69,6 @@ class NextHourModel:
         return pd.DataFrame({"rv60": rv, "rg_q10": q[:, 0], "rg_q50": q[:, 1], "rg_q90": q[:, 2]}, index=feat.index)
 
     def live_index(self, rv60: float, slot: int) -> float:
-        """Percentile (0–100) of a forecast among historical forecasts at the same time-of-day slot."""
+        """Percentile (0-100) of a forecast among historical forecasts at the same time-of-day slot."""
         ref = self.ref[min(self.ref, key=lambda k: abs(k - slot))]
         return float(100.0 * np.searchsorted(ref, rv60) / len(ref))

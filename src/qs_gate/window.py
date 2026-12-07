@@ -76,7 +76,7 @@ class PermissionWindow:
 def next_deadline(now_utc: datetime, hhmm: int, tz: str = "America/Chicago", quiet_minutes: int = 60) -> Tuple[Optional[datetime], bool]:
     """Next occurrence of HH:MM in exchange time, as UTC. Returns (deadline, inside_quiet_period).
 
-    inside_quiet_period is True during the ``quiet_minutes`` right after the exit time — a caller would refuse new entries then,
+    inside_quiet_period is True during the ``quiet_minutes`` right after the exit time - a caller would refuse new entries then,
     otherwise a trade opened at 15:05 would inherit tomorrow's 15:00 deadline. hhmm <= 0 means "no deadline". DST-safe: the
     arithmetic is done in the exchange time zone, not with a fixed UTC offset.
     """

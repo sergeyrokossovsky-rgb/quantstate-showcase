@@ -13,7 +13,7 @@ import pandas as pd
 
 
 def log_range(df: pd.DataFrame) -> pd.Series:
-    """ln(High / Low) of each session — a scale-free daily range."""
+    """ln(High / Low) of each session - a scale-free daily range."""
     return np.log(df["high"] / df["low"])
 
 

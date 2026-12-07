@@ -25,8 +25,8 @@
 
 | Programme | Outcome |
 |---|---|
-| **Volatility / range:**<br/>• next hour (from minute bars);<br/>• day (from the overnight session, implied volatility and events). | Next-hour forecast beats the implied-volatility baseline by 31–45 % (QLIKE ratio 0.55 / 0.57 / 0.69 for ES / NQ / RTY on held-out data). Runs live in the cloud every minute. |
-| **Timing of large moves** (no direction), around the clock | ROC AUC 0.71–0.84 by session on held-out years. Built into the engine as an index, used as a filter in shadow mode. |
+| **Volatility / range:**<br/>• next hour (from minute bars);<br/>• day (from the overnight session, implied volatility and events). | Next-hour forecast beats the implied-volatility baseline by 31-45 % (QLIKE ratio 0.55 / 0.57 / 0.69 for ES / NQ / RTY on held-out data). Runs live in the cloud every minute. |
+| **Timing of large moves** (no direction), around the clock | ROC AUC 0.71-0.84 by session on held-out years. Built into the engine as an index, used as a filter in shadow mode. |
 | **Remaining range of the day** (exhaustion) | Calibrated estimate of the remaining expansion. Exhaustion is not a reversal signal. |
 | **Order-book walls:** reaction, lifecycle, refills, iceberg viability | Drove the design of the wall registry and the entry gates of the production logic. |
 | **Options open interest:** strike levels, pinning, gamma regime, overnight change | Tested on daily OI history; feeds an option-levels chart overlay. |
@@ -38,12 +38,12 @@
 
 ## Working with external reviews
 Studies and specs are regularly reviewed by external auditors (human and AI). Each point is checked against data and marked one of three ways:
-- **confirmed** — taken into work;
-- **refuted** — with the evidence;
-- **plausible but untested** — turned into a test with a pass criterion.
+- **confirmed** - taken into work;
+- **refuted** - with the evidence;
+- **plausible but untested** - turned into a test with a pass criterion.
 
 Nothing is accepted or rejected wholesale.
 
 ## Related public code
-- [`src/qs_range`](../src/qs_range) — the forecasting and evaluation toolkit in the same style as the production research code.
-- [`docs/METHOD.md`](METHOD.md) — the forecast protocol summary.
+- [`src/qs_range`](../src/qs_range) - the forecasting and evaluation toolkit in the same style as the production research code.
+- [`docs/METHOD.md`](METHOD.md) - the forecast protocol summary.

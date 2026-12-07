@@ -1,6 +1,6 @@
 # Forecast protocol (summary)
 
-1. **Target.** ln(High/Low) of the session — a scale-free daily range (or a realised-variance proxy).
+1. **Target.** ln(High/Low) of the session - a scale-free daily range (or a realised-variance proxy).
 2. **Features.** Point-in-time only. Each feature of session D is built from data that existed before the forecast time.
 3. **Split.** Chronological DEV → VAL → TEST.
    - Parameters are fitted on DEV and scored on VAL.
@@ -15,7 +15,7 @@
    - quantile HAR-X.
 
    Each extra feature must earn its place on VAL (≥ 1% loss improvement) and keep its coefficient sign across walk-forward refits.
-6. **Acceptance — fixed before TEST:**
+6. **Acceptance - fixed before TEST:**
    - volatility: ≥ 3% QLIKE gain over HAR and DM p < 0.10;
    - range quantiles: ≥ 5% pinball gain and 80% interval coverage within ±4 pp;
    - probabilities: Brier skill > 0 and ECE ≤ 0.05.

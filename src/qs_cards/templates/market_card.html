@@ -25,7 +25,7 @@ body{background:#0a0c0f;font-family:system-ui,-apple-system,"Segoe UI",sans-seri
   {% for r in rows %}
   <div class="row">
     <div class="sym">{{ r.symbol }}</div>
-    <div><div class="lbl">stress {{ r.vol }} · range {{ r.range_lo }}–{{ r.range_hi }}</div>
+    <div><div class="lbl">stress {{ r.vol }} · range {{ r.range_lo }}-{{ r.range_hi }}</div>
       <div class="bar"><div class="fill" style="width:{{ r.vol_w }}%;background:{{ r.color }}"></div></div></div>
     <div class="nums">median {{ r.range_med }}<br>P(strong) <b>{{ r.p_txt }}</b></div>
     <div class="why">{{ r.why }}</div>

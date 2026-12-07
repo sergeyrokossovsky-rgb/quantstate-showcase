@@ -1,4 +1,4 @@
-"""qs_cards — render a market-state card (HTML → PNG) for Telegram, with a plain-text fallback.
+"""qs_cards - render a market-state card (HTML → PNG) for Telegram, with a plain-text fallback.
 
 Production pattern from a live system: the PNG is rendered by a headless browser from a Jinja2 template;
 if rendering or delivery fails, the same context is sent as text so the user always gets the information.
@@ -38,7 +38,7 @@ def render_html(ctx: Dict[str, Any], template: str = "market_card.html") -> str:
 def render_text(ctx: Dict[str, Any]) -> str:
     lines = [f"{ctx['title']} · {ctx['stamp']}"]
     for r in ctx["rows"]:
-        lines.append(f"{r['symbol']}: stress {r['vol']:.0f} · range {r['range_med']} ({r['range_lo']}–{r['range_hi']}) "
+        lines.append(f"{r['symbol']}: stress {r['vol']:.0f} · range {r['range_med']} ({r['range_lo']}-{r['range_hi']}) "
                      f"· P(strong day) {r['p_txt']}")
     return "\n".join(lines)
 

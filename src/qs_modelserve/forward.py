@@ -44,7 +44,7 @@ class ForwardLog:
         if row is None or row[1] is not None:
             return False
         if observed_at <= datetime.fromisoformat(row[0]):
-            raise ValueError("outcome observed before the forecast was made — look-ahead")
+            raise ValueError("outcome observed before the forecast was made - look-ahead")
         self.db.execute("UPDATE forecast SET outcome=?, graded_at=? WHERE model_sha=? AND key=?",
                         (int(bool(outcome)), observed_at.isoformat(), model_sha, key))
         self.db.commit()

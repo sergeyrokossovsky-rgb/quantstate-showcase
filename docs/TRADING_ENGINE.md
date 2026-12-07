@@ -83,6 +83,6 @@ The server only supplies slow context, such as the daily range forecast, and eve
 - Telemetry to the cloud for the owner's build. The commercial build keeps journals local.
 
 ## Related public code
-- [`ninjascript/FeedLagMonitor.cs`](../ninjascript/FeedLagMonitor.cs) — the principle behind the data-lag guard.
-- [`src/qs_gate`](../src/qs_gate) — the permission-window and time-exit bookkeeping used by state filters.
-- [`src/qs_modelserve`](../src/qs_modelserve) — how a frozen model is scored and forward-tested outside the research environment.
+- [`ninjascript/FeedLagMonitor.cs`](../ninjascript/FeedLagMonitor.cs) - the principle behind the data-lag guard.
+- [`src/qs_gate`](../src/qs_gate) - the permission-window and time-exit bookkeeping used by state filters.
+- [`src/qs_modelserve`](../src/qs_modelserve) - how a frozen model is scored and forward-tested outside the research environment.

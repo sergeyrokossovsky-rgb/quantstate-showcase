@@ -76,7 +76,7 @@ def main():
     print(f"Pinball HAR-residual quantiles {pin_b:.5f} | quantile HAR-X {pin_m:.5f} | 80% interval coverage {cov:.3f}")
     ok_vol = (1 - l_x / l_har) >= ACCEPT["qlike_gain"] and p < ACCEPT["dm_p"]
     ok_rng = (1 - pin_m / pin_b) >= ACCEPT["pinball_gain"] and ACCEPT["coverage"][0] <= cov <= ACCEPT["coverage"][1]
-    print(f"Acceptance — volatility model: {'PASS' if ok_vol else 'FAIL'} · range quantiles: {'PASS' if ok_rng else 'FAIL'}")
+    print(f"Acceptance - volatility model: {'PASS' if ok_vol else 'FAIL'} · range quantiles: {'PASS' if ok_rng else 'FAIL'}")
     last = Q.iloc[-1].values
     med = test["med60"].iloc[-1]
     print(f"Last day: median range {100 * np.exp(last[2]):.2f}% · P(range > 1.5×median60) "

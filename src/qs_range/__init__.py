@@ -1,4 +1,4 @@
-"""qs_range — daily range / realised-volatility forecasting toolkit (portfolio sample).
+"""qs_range - daily range / realised-volatility forecasting toolkit (portfolio sample).
 
 Public, textbook building blocks (HAR models, linear quantile regression, forecast evaluation) packaged the way
 they are used in production research: strict point-in-time features, chronological DEV / VAL / TEST split,
