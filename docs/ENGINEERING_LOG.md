@@ -171,3 +171,32 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 - The series, its session template and the loaded history are written to the start-up log, so a support case starts from facts.
 
 **Rule.** The same lesson as entry 3: anything a decision depends on must not depend on how the client set up the chart.
+
+## 18. A lookup that read the next session
+**Symptom.** The truncation test of a market-state snapshot failed on a handful of moments, all at the first bar of a session: cut the history at that moment and one field changed.
+
+**Cause.** A per-session table was looked up with a positional index. For a session that had no row yet, the lookup returned "-1", which in Python means "the last row" - a session from the future.
+
+**Fix.**
+- Explicit lookups that return "missing" instead of a position, and a regression test that cuts history exactly at session starts.
+- Field-by-field comparison of snapshots across two environments (different library versions) is now part of every release of the research code.
+
+**Rule.** Every "previous value" lookup is a potential look-ahead; test it at the boundaries, not only in the middle of the data.
+
+## 19. A compiler cache on a read-only share
+**Symptom.** Research jobs on the GPU PC sometimes hung at start-up for many minutes before doing anything.
+
+**Cause.** The JIT compiler tried to keep its cache next to the source files, which the GPU PC reads from a read-only network share. The cache lookup waited instead of failing.
+
+**Fix.** The job runner sets a local cache directory for every job; a switch disables the on-disk cache entirely. Start-up time went back to about 2 seconds over consecutive runs.
+
+**Rule.** A worker that reads code from a share must never write next to it - caches, logs and temp files go to local disk.
+
+## 20. The knowledge base already knew
+**Case.** A pre-registered study of market-state labels ended negative: the effects were reproduced by the nulls. Only afterwards did a check against the research knowledge base show two earlier studies of the same question, both rejected for the same reason.
+
+**What else it showed.** Cross-checking the C# port of the structure engine against Python found a bug in the **reference**: when a swing high and a swing low were confirmed on the same bar and one of them was later replaced, the other disappeared too. Only the chart was affected; the fix came with a regression test.
+
+**Rules.**
+- Every new protocol cites the knowledge-base records it overlaps with before any data is touched; the research-lead agent does this automatically.
+- A port is not only a copy: a disagreement between two implementations is investigated on both sides.
