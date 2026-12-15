@@ -31,6 +31,16 @@ This repository is a **public sample**. The production code, trading logic, para
 
 ---
 
+## Latest work - December 2026
+
+- **An agent platform runs the company.** 19 software agents (research lead, independent validator, data steward, risk monitor, release engineer, compliance guard, support, sales, content, supervisor and others) with rights enforced in code, hash-bound owner approvals, a tamper-evident audit chain and hard budget caps. Research runs as a pipeline: pre-registration, approval, GPU run, independent validation, knowledge-base update. See [docs/AGENT_PLATFORM.md](docs/AGENT_PLATFORM.md).
+- **Technical intelligence, measured honestly.** A point-in-time market-structure engine (swing points, breaks of structure, balance, change-point detection) with a blind expert-review benchmark. Its headline result is negative and is published as such: the structure states carry no information beyond the mechanism that produces them. It is kept as a map for people and agents, not as a signal. See [docs/TECHNICAL_INTELLIGENCE.md](docs/TECHNICAL_INTELLIGENCE.md).
+- **Structure on the chart.** A NinjaTrader 8 indicator computes the structure locally on the user's own data; its C# engine matches the Python reference on 576 cases with 0 differences.
+- **Two new public modules:** [`src/qs_pit`](src/qs_pit) (truncation / perturbation tests, planted leaks, session-anchored bars) and [`src/qs_nulls`](src/qs_nulls) (within-session block nulls, intersection-union p-values, Holm).
+- **Three new engineering-log entries** (18-20): a lookup that read the next session, a compiler cache on a read-only share, and a knowledge base that already knew the answer.
+
+---
+
 ## Latest release - 71.0.42 (24 November 2026)
 
 What changed in the engine, the cloud and the owner's tools in this release (described at the level of design; logic and thresholds stay private):
@@ -132,6 +142,12 @@ flowchart LR
 ### 6. QS Pulse - a forecast graded in public → [docs/PULSE.md](docs/PULSE.md)
 Every trading day at 9:35 ET an 80% band for the S&P 500 session range is fixed and graded after the close, misses included. Out-of-sample 2025-26: 81.3 % of 439 sessions inside the band, 28 % lower volatility-forecast error than the VIX-implied forecast. Cards go to X and Facebook after approval.
 
+### 8. Agent platform → [docs/AGENT_PLATFORM.md](docs/AGENT_PLATFORM.md)
+19 software agents with code-enforced rights, hash-bound approvals, a tamper-evident audit chain and budget caps; research runs through a pre-registered, independently validated pipeline.
+
+### 9. Technical intelligence → [docs/TECHNICAL_INTELLIGENCE.md](docs/TECHNICAL_INTELLIGENCE.md)
+A point-in-time market-structure engine, a blind expert-review benchmark, permutation nulls - and an honest negative result.
+
 ### 7. Engineering log → [docs/ENGINEERING_LOG.md](docs/ENGINEERING_LOG.md)
 Real production incidents and research traps, how they were found and what rule each one added - for example:
 - a 12-hour timestamp shift;
@@ -164,6 +180,8 @@ Real production incidents and research traps, how they were found and what rule 
 | Does "the day has covered its expected range" mean "it will reverse"? | **No.** Remaining expansion is predictable; a reversal is not. Exhaustion ≠ reversal. |
 | Would a live options feed give better price levels than yesterday's open interest? | **No.** Even levels built from same-day volume (deliberate look-ahead) were no better than random prices. Not bought. |
 | Is a quiet market better for fade entries? | **Better, not enough.** Fades in a quiet market lose far less than in an active one, but still do not cover costs on 2022-26. Used only as a protective gate in a demo test. |
+| Do market-structure states (balance, choppy) predict the next move? | **No independent information.** The raw effects are reproduced by the same labelling machine run on session-resampled prices; 0 of 9 pre-registered hypotheses passed. |
+| Does price action add anything beyond simple range geometry? | **No.** Where it seemed to help, the position of price in its recent range explained the gain completely. |
 | Do frozen models behave the same in production as in research? | **Yes, exactly.** Server-side evaluation reproduces research predictions with zero difference; models are pinned by SHA-256 and forward-tested in shadow. |
 
 Details and the protocol are in [docs/RESEARCH.md](docs/RESEARCH.md).
@@ -179,11 +197,13 @@ Details and the protocol are in [docs/RESEARCH.md](docs/RESEARCH.md).
 | [`src/qs_feedlag`](src/qs_feedlag) + [`ninjascript/FeedLagMonitor.cs`](ninjascript/FeedLagMonitor.cs) | **Is the market data late, and why?**<br/>• NinjaTrader 8 indicator: trade-time vs clock baseline, price vs bid/ask, hysteresis;<br/>• episode classifier: shared (network / PC) vs local (one instrument). | `test_qs_feedlag.py` |
 | [`src/qs_gate`](src/qs_gate) | **"State opens a window, the trigger acts inside it":**<br/>• threshold-armed permission window with re-arming and fill-based allowance;<br/>• DST-safe exit deadline stamped on the position at entry. | `test_qs_gate.py` |
 | [`src/qs_modelserve`](src/qs_modelserve) | **A frozen model in production, without the ML library:**<br/>• pure-Python evaluator of gradient-boosted trees saved in LightGBM text format, including missing-value rules;<br/>• SHA-256 pinning - a different file is refused;<br/>• forward-test record: a forecast is written before its outcome and cannot be rewritten or graded with earlier data. | `test_qs_modelserve.py` (parity with the library runs when `lightgbm` is installed) |
+| [`src/qs_pit`](src/qs_pit) | **Point-in-time checks:**<br/>• truncation test (cut history at t, the value at t must not change);<br/>• future-perturbation test;<br/>• four planted look-ahead leaks that the tests must catch;<br/>• session-anchored bars with an explicit bar-close time. | `test_qs_pit.py` |
+| [`src/qs_nulls`](src/qs_nulls) | **Is an effect more than its mechanism?**<br/>• stationary bootstrap / permutation inside each session;<br/>• null distributions that recompute label and outcome;<br/>• intersection-union p-value over block lengths, Holm correction;<br/>• positive and negative controls. | `test_qs_nulls.py` |
 | [`src/qs_cards`](src/qs_cards) | Market-state card: Jinja2 → PNG via headless Chromium, with a plain-text fallback. | `test_qs_cards.py` |
 
 ```bash
 pip install -r requirements.txt
-pytest -q                     # 28 tests, offline, synthetic data
+pytest -q                     # 35 tests, offline, synthetic data
 python examples/run_demo.py   # forecasting scorecard with an honest PASS / FAIL verdict
 ```
 
