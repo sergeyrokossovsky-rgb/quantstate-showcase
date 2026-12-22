@@ -200,3 +200,28 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 **Rules.**
 - Every new protocol cites the knowledge-base records it overlaps with before any data is touched; the research-lead agent does this automatically.
 - A port is not only a copy: a disagreement between two implementations is investigated on both sides.
+
+## 21. Backfill that never overwrites the truth
+**Symptom.** The live index history had gaps of several hours whenever the trading PC was restarted or lost its data connection, and the charts built on it showed "stale" exactly when someone looked.
+
+**Cause.** Minute bars were built only from the live tick stream. Nothing re-sent the minutes the PC never saw.
+
+**Fix.**
+- On going live, and when a lost price feed comes back, the indicator sends the closed 1-minute bars of its own history for the last 24 hours, marked as backfill.
+- The server stores them only in empty minutes. A live bar (it carries aggressor volume and feed lag, a history bar does not) is never replaced; a later live bar does replace a backfill one. Every bar now records its source.
+- Indices are recomputed only for minutes that still have none, so a retried batch does nothing twice. The live 5-minute model is not recomputed for the past: it is defined as a live decision.
+- The first run filled about four hours of missed minutes in three batches.
+
+**Rule.** Backfill is a repair, not a second source of truth: it may fill holes, never rewrite what was observed live, and it must be safe to repeat.
+
+## 22. A plan list that could charge the wrong plan
+**Symptom.** A test purchase of the new micro plan from an existing customer account showed the right price at the top of the checkout page and a different plan in the drop-down below it.
+
+**Cause.** For returning and private-plan customers the list of plans was replaced by their own continued plan. The plan they had just chosen was not in the list, so the form would have submitted the old one.
+
+**Fix.**
+- The plan the customer chose is always in the list, and the micro plan is always offered.
+- A second guard on the server refuses to sell the analytics package to an account whose paid algorithm plan already includes it.
+- Both were found by walking purchases to the payment page on the live system before launch, and are covered by tests.
+
+**Rule.** Every selector must contain the value that brought the user to the page; test purchases go all the way to the payment page, with real accounts of every type.
