@@ -5,6 +5,7 @@
 QuantState is a one-person company that I founded and run. I designed, built and maintain the whole stack on my own:
 - a trading engine for CME index futures (ES, NQ, RTY and their micro contracts) on NinjaTrader 8;
 - an order-book visualisation product;
+- **QuantState Terminal**, a desktop order-flow terminal for crypto and futures with a phone app ([public repository](https://github.com/sergeyrokossovsky-rgb/quantstate-terminal), [download](https://terminal.quantstate.pro/download));
 - the data platform that records the market;
 - the research pipeline that decides what goes live;
 - the cloud that licenses, configures and monitors every installed copy;
@@ -16,15 +17,16 @@ This repository is a **public sample**. The production code, trading logic, para
 
 ---
 
-## Scale (November 2026)
+## Scale (December 2026)
 
 | | |
 |---|---|
 | **Trading engine** | 117 C# source files, ≈ 50 000 lines - one NinjaTrader 8 strategy assembled from about 100 modules |
 | **Platform code in total** | ≈ 80 000 lines of C# (engine, order-book library, indicators, installer / boot loader, market recorder) · ≈ 50 000 lines of Python on the server · ≈ 30 000 lines of Python research code · ≈ 28 000 lines of HTML / JS (admin panel, client portal, 63-page bilingual website) |
-| **Cloud API** | 337 HTTP endpoints, 105 database tables, 17 market-intelligence modules (two of them frozen ML models in a live forward test), 14 Telegram-bot modules |
+| **QuantState Terminal** | ≈ 48 000 lines of C# in 160 files plus ≈ 9 000 lines of tests · 9 venues · 388 functions · 8 interface languages · Windows, macOS, Android, iPhone ([docs/TERMINAL.md](docs/TERMINAL.md)) |
+| **Cloud API** | 353 HTTP endpoints, 111 database tables, 17 market-intelligence modules (two of them frozen ML models in a live forward test), 14 Telegram-bot modules |
 | **Remote configuration** | 637 typed, validated parameters per instrument, delivered over the air into running robots; separate day-session / overnight profiles |
-| **Automated tests** | 814 server-side tests in 137 files, plus the tests of this sample |
+| **Automated tests** | 860+ server-side tests in 144 files, 497 for the terminal and its cloud, plus the tests of this sample |
 | **Recorded data** | ≈ 3.8 bn market events (order book + tape) · 79 GB of live engine journals (72 GB of them order-book "wall" events) · 34 GB raw research event store · 22 GB CME options open-interest history · 1-minute history 2019-2026 for ES, NQ, RTY, YM |
 | **Specs and audits** | ≈ 360 written specifications, audit reports and research protocols - every change starts as a document |
 | **Release cadence** | 42 releases in the current 71.0.x line alone, each in a Developer and a Commercial build, delivered through signed one-click installers and over-the-air updates |
@@ -33,6 +35,9 @@ This repository is a **public sample**. The production code, trading logic, para
 
 ## Latest work - December 2026
 
+- **QuantState Terminal is out.** A desktop terminal written from scratch: order flow of nine crypto venues with verified books, options, a scanner of the whole market, own code in four languages, an assistant whose every number is checked, trading through a separate executor process, and a phone app that by design cannot send an order. Before a release a robot with a real mouse presses every button: 28 953 presses in the last run. See [docs/TERMINAL.md](docs/TERMINAL.md) and the [public repository](https://github.com/sergeyrokossovsky-rgb/quantstate-terminal) with downloads and the MIT-licensed SDK.
+- **New public module [`src/qs_bookcheck`](src/qs_bookcheck):** the rules by which an order book is proved right (sequence numbers, previous-message numbers, CRC32), a book that gives no price while it is not proved, and a simulated exchange with planted faults.
+- **Three more engineering-log entries** (23-25): an answer that lost its last lines, a window that could not be visible, and why a robot tester needs states.
 - **One licensing core, four products.** The algorithm now comes in two plan classes: Full, and Micro (micro contracts only, at most five robot contracts at a time). The plan class travels inside the signed licence and is enforced by the engine across every chart of the NinjaTrader process, so it cannot be changed on the client side. The analytics tools became a product of their own (licensed by the account e-mail and a bound computer, no robot required), and a daily swing strategy ships as a standalone strategy with a perpetual one-computer licence. Subscriptions and one-time purchases run through the same Stripe integration; a refund revokes the perpetual licence automatically.
 - **Live data without holes.** The cloud's market-state indices are built from minute bars streamed by the trading PC. When that PC or its feed is off, the indicator now backfills the missed minutes from the platform's own history on reconnect; the server accepts them only into empty minutes and recomputes the indices for exactly those minutes ([log, entry 21](docs/ENGINEERING_LOG.md#21-backfill-that-never-overwrites-the-truth)).
 - **A forecast check customers can see.** The product page shows the next-hour range forecast against the realised range, rebuilt from live server data three times a week; the hit rate printed on the chart is computed by the script, not typed in.
@@ -41,7 +46,7 @@ This repository is a **public sample**. The production code, trading logic, para
 - **Technical intelligence, measured honestly.** A point-in-time market-structure engine (swing points, breaks of structure, balance, change-point detection) with a blind expert-review benchmark. Its headline result is negative and is published as such: the structure states carry no information beyond the mechanism that produces them. It is kept as a map for people and agents, not as a signal. See [docs/TECHNICAL_INTELLIGENCE.md](docs/TECHNICAL_INTELLIGENCE.md).
 - **Structure on the chart.** A NinjaTrader 8 indicator computes the structure locally on the user's own data; its C# engine matches the Python reference on 576 cases with 0 differences.
 - **Two new public modules:** [`src/qs_pit`](src/qs_pit) (truncation / perturbation tests, planted leaks, session-anchored bars) and [`src/qs_nulls`](src/qs_nulls) (within-session block nulls, intersection-union p-values, Holm).
-- **Three new engineering-log entries** (18-20): a lookup that read the next session, a compiler cache on a read-only share, and a knowledge base that already knew the answer.
+- **Engineering-log entries** 18-20: a lookup that read the next session, a compiler cache on a read-only share, and a knowledge base that already knew the answer.
 
 ---
 
@@ -76,7 +81,17 @@ flowchart LR
     INTEL["Market-intelligence jobs<br/>macro · earnings · options OI · daily scores"]
     ADM["Admin panel · client portal<br/>Stripe billing · invoices · partners"]
     TG["Telegram bots<br/>PNG market cards · trade alerts"]
+    TC["Terminal cloud<br/>accounts · signed releases · alerts"]
   end
+  subgraph Term["QuantState Terminal · Windows / macOS / phone"]
+    TW["Order flow · options · models<br/>own code · assistant"]
+    TX["Executor process"]
+  end
+  CEX["Crypto venues"] --> TW
+  CEX <--> TX
+  TW <--> TX
+  TW <--> TC
+  MD -. "NinjaTrader 8 bridge" .-> TW
   subgraph Lab["Research lab (offline)"]
     REC["Book reconstruction<br/>event store (parquet)"]
     HYP["Pre-registered studies<br/>DEV / VAL / TEST"]
@@ -152,6 +167,9 @@ Every trading day at 9:35 ET an 80% band for the S&P 500 session range is fixed 
 ### 9. Technical intelligence → [docs/TECHNICAL_INTELLIGENCE.md](docs/TECHNICAL_INTELLIGENCE.md)
 A point-in-time market-structure engine, a blind expert-review benchmark, permutation nulls - and an honest negative result.
 
+### 10. QuantState Terminal → [docs/TERMINAL.md](docs/TERMINAL.md)
+A desktop order-flow terminal for crypto and futures: nine venues with verified books, a separate executor process, models tested out of sample, the user's own code in four languages, signed releases with automatic rollback.
+
 ### 7. Engineering log → [docs/ENGINEERING_LOG.md](docs/ENGINEERING_LOG.md)
 Real production incidents and research traps, how they were found and what rule each one added - for example:
 - a 12-hour timestamp shift;
@@ -203,11 +221,12 @@ Details and the protocol are in [docs/RESEARCH.md](docs/RESEARCH.md).
 | [`src/qs_modelserve`](src/qs_modelserve) | **A frozen model in production, without the ML library:**<br/>• pure-Python evaluator of gradient-boosted trees saved in LightGBM text format, including missing-value rules;<br/>• SHA-256 pinning - a different file is refused;<br/>• forward-test record: a forecast is written before its outcome and cannot be rewritten or graded with earlier data. | `test_qs_modelserve.py` (parity with the library runs when `lightgbm` is installed) |
 | [`src/qs_pit`](src/qs_pit) | **Point-in-time checks:**<br/>• truncation test (cut history at t, the value at t must not change);<br/>• future-perturbation test;<br/>• four planted look-ahead leaks that the tests must catch;<br/>• session-anchored bars with an explicit bar-close time. | `test_qs_pit.py` |
 | [`src/qs_nulls`](src/qs_nulls) | **Is an effect more than its mechanism?**<br/>• stationary bootstrap / permutation inside each session;<br/>• null distributions that recompute label and outcome;<br/>• intersection-union p-value over block lengths, Holm correction;<br/>• positive and negative controls. | `test_qs_nulls.py` |
+| [`src/qs_bookcheck`](src/qs_bookcheck) | **Is this order book right?**<br/>• joining a snapshot with the stream and finding gaps (Binance, OKX rules);<br/>• CRC32 over the ten best levels (Kraken), checked against the documented example;<br/>• a state machine that gives no price while the book is not proved;<br/>• a simulated exchange with lost, swapped and damaged messages. | `test_qs_bookcheck.py` |
 | [`src/qs_cards`](src/qs_cards) | Market-state card: Jinja2 → PNG via headless Chromium, with a plain-text fallback. | `test_qs_cards.py` |
 
 ```bash
 pip install -r requirements.txt
-pytest -q                     # 35 tests, offline, synthetic data
+pytest -q                     # 45 tests, offline, synthetic data
 python examples/run_demo.py   # forecasting scorecard with an honest PASS / FAIL verdict
 ```
 

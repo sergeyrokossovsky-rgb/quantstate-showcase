@@ -225,3 +225,34 @@ Short write-ups of real problems: how each was found and the rule it added. Spec
 - Both were found by walking purchases to the payment page on the live system before launch, and are covered by tests.
 
 **Rule.** Every selector must contain the value that brought the user to the page; test purchases go all the way to the payment page, with real accounts of every type.
+
+## 23. The answer that lost its last lines
+**Symptom.** Long answers of the assistant in the terminal ended mid-sentence, only sometimes and never in tests.
+
+**Cause.** Parts of a streamed answer were passed to the interface through a queue. When the stream ended, the complete text was drawn at once, and then the queue delivered the last two or three earlier parts, which overwrote it with a shorter version.
+
+**Fix.**
+- A finished answer sets a flag, and late parts are dropped.
+- The check now runs a real conversation against a local model server and requires the text on the screen to be equal to the text received.
+
+**Rule.** When something streams and something else completes it, the order of arrival is part of the contract. Compare what the user sees with what was sent, not only what was sent with what was received.
+
+## 24. A window that could not be visible
+**Symptom.** The release check reported that the freshly installed program had no window. By hand it always had one.
+
+**Cause.** Checks on the build machine run as a service. Windows gives services a session without a desktop, and there no window is ever "visible", although it exists, is drawn and answers.
+
+**Fix.** The check asks for what can be true in that session: the window exists, has the right title and answers a message within a second.
+
+**Rule.** A check that cannot pass is as useless as a check that cannot fail. Run it once against a known good case before trusting its verdict.
+
+## 25. A robot needs states, not only buttons
+**Symptom.** A user pressed one item in the list of a start window and the program closed with "The Control already has a parent". The robot tester had pressed every item of the same list without an error.
+
+**Cause.** The list reused one control. The first drawing was fine, the second one put a control that already belonged to the old tree into a new one. The robot had always met the window in its first state.
+
+**Fix.**
+- Controls of that window are created for each drawing, and an error in the interface no longer closes the program: it is caught, recorded and reported.
+- The robot walks through the start window in every state: first run, second run, signed out, trial ended, update waiting.
+
+**Rule.** Coverage of an interface is states times actions. A list of pressed buttons says nothing about the states they were pressed in.

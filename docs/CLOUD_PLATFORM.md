@@ -2,9 +2,9 @@
 
 Python / FastAPI in Docker behind Cloudflare. Production size:
 - ≈ 50 000 lines of Python;
-- 337 HTTP endpoints;
-- 105 database tables;
-- 814 automated tests in 137 files.
+- 353 HTTP endpoints;
+- 111 database tables;
+- 860+ automated tests in 144 files.
 
 It serves three audiences: the installed robots, the clients and the owner.
 
