@@ -81,4 +81,4 @@ flowchart LR
 
 ## What the robot tester taught
 
-The robot opens every screen, moves a real mouse to every control, checks what is under the pointer, presses it and looks at what changed. It found faults no unit test could: a tooltip that covered the button it described, a pause button that was re-created under the finger, a crash that needed the same window to be drawn twice ([log, entry 23](ENGINEERING_LOG.md#23-a-robot-needs-states-not-only-buttons)).
+The robot opens every screen, moves a real mouse to every control, checks what is under the pointer, presses it and looks at what changed. It found faults no unit test could: a tooltip that covered the button it described, a pause button that was re-created under the finger, a crash that needed the same window to be drawn twice ([log, entry 23](ENGINEERING_LOG.md#25-a-robot-needs-states-not-only-buttons)).

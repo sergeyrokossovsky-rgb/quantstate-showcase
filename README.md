@@ -263,7 +263,7 @@ What changed in the engine, the cloud and the owner's tools in this release (des
 - **Quiet-market protective gate.** An optional gate can refuse new entries while the market is "hot". A refused trade is not lost from view: it is managed virtually and journalled as a shadow trade, so the cost and benefit of the gate are measured on live data. It is switched per session profile from the admin panel and starts on a demo account.
 - **Readiness index on its own history.** The engine now builds the index from its own extended-hours minute series, so the value no longer depends on the client's chart settings ([log, entry 17](docs/ENGINEERING_LOG.md#17-an-index-that-depended-on-the-clients-chart)).
 - **Execution and journals.** Exit management matches its orders by side and tag; the grace period for attaching a protective stop follows the measured broker acceptance time; market-state indices are now stamped on the order-book event journal and on every gate decision.
-- **Research behind it** - eight new write-ups in the [engineering log](docs/ENGINEERING_LOG.md#10-paying-for-live-data--the-oracle-test-first) (entries 10-17) and three new rows in the research record below.
+- **Research behind it** - eight new write-ups in the [engineering log](docs/ENGINEERING_LOG.md#10-paying-for-live-data---the-oracle-test-first) (entries 10-17) and three new rows in the research record below.
 
 ---
 
